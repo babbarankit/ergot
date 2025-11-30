@@ -144,14 +144,11 @@ async fn calculator_client(stack: EdgeStack) {
     // Wait for services to start
     tokio::time::sleep(Duration::from_secs(3)).await;
 
-    // Controller is on network 1, node 1 (CENTRAL_NODE_ID)
-    // Target is on network 1, node 2 (EDGE_NODE_ID)
-    // Calculator server will be on port 1 on the target
-    let calc_addr = Address {
-        network_id: 1,
-        node_id: 2,
-        port_id: 1,
-    };
+    // Create a client that will auto-discover the endpoint by name
+    let client = stack.endpoints().client::<CalculatorEndpoint>(
+        Address::unknown(),  // Auto-discover
+        Some("calc")         // Match the server's registered name
+    );
 
     let mut counter = 1;
     loop {
@@ -162,13 +159,13 @@ async fn calculator_client(stack: EdgeStack) {
             b: counter * 5,
         };
 
-        info!("Sending calculator request: {} + {} to target (1.2:1)", request.a, request.b);
-        println!("➡️  Sending request: {} + {} to target (1.2:1)", request.a, request.b);
+        info!("Sending calculator request: {} + {}", request.a, request.b);
+        println!("➡️  Sending request: {} + {}", request.a, request.b);
 
-        // Send to target node with 3 second timeout
+        // Client handles discovery and routing automatically
         match tokio::time::timeout(
             Duration::from_secs(3),
-            stack.endpoints().request::<CalculatorEndpoint>(calc_addr, &request, None)
+            client.request(&request)
         ).await {
             Ok(Ok(response)) => {
                 info!("Got response: {}", response);

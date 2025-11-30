@@ -112,14 +112,14 @@ async fn calculator_server(stack: EdgeStack) {
     info!("Starting calculator endpoint server");
     println!("🧮 Calculator endpoint server started");
 
-    // Use None for auto-assigned port
-    let server = stack.endpoints().bounded_server::<CalculatorEndpoint, 4>(None);
+    // Register with name "calc" for discovery
+    let server = stack.endpoints().bounded_server::<CalculatorEndpoint, 4>(Some("calc"));
     let server = pin!(server);
     let mut server_hdl = server.attach();
 
     let port = server_hdl.port();
-    info!("Calculator server listening on port {}", port);
-    println!("🧮 Calculator server listening on port {}", port);
+    info!("Calculator server listening on port {} with name 'calc'", port);
+    println!("🧮 Calculator server listening on port {} with name 'calc'", port);
 
     loop {
         let _ = server_hdl
